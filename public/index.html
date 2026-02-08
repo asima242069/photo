@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Photography Portfolio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Asima Portfolio</div>
+
+    <nav class="nav-links">
+      <a class="nav-link active" id="navGallery" href="/">Gallery</a>
+      <a class="nav-link" id="navAbout" href="/about.html">About</a>
+
+      <a class="nav-link" id="navLogin" href="/login.html">Login</a>
+      <a class="nav-link" id="navSignup" href="/register.html">Sign up</a>
+
+      <a class="nav-link hidden-nav" id="navDash" href="/dashboard.html">Dashboard</a>
+      <a class="nav-link hidden-nav" id="navProfile" href="/profile.html">My Profile</a>
+      <button class="nav-btn hidden-nav" id="navLogout" type="button">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <h1>Photography Portfolio</h1>
+    <p>Warm tones, calm aesthetics, and curated moments.</p>
+  </section>
+
+  <section id="note" class="note hidden"></section>
+
+  <section id="grid" class="editorial-grid"></section>
+
+</main>
+
+<footer class="footer">
+  © 2026 Asima • Photography
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img id="modalImg" alt="photo" />
+    <div class="modal-info">
+      <div id="modalTitle" class="modal-title"></div>
+      <div id="modalMeta" class="modal-meta"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const token = localStorage.getItem("token");
+
+  const navLogin = document.getElementById("navLogin");
+  const navSignup = document.getElementById("navSignup");
+  const navDash = document.getElementById("navDash");
+  const navProfile = document.getElementById("navProfile");
+  const navLogout = document.getElementById("navLogout");
+
+  if (token) {
+    navLogin.classList.add("hidden-nav");
+    navSignup.classList.add("hidden-nav");
+    navDash.classList.remove("hidden-nav");
+    navProfile.classList.remove("hidden-nav");
+    navLogout.classList.remove("hidden-nav");
+  } else {
+    navDash.classList.add("hidden-nav");
+    navProfile.classList.add("hidden-nav");
+    navLogout.classList.add("hidden-nav");
+  }
+
+  navLogout.onclick = () => {
+    localStorage.removeItem("token");
+    location.href = "/";
+  };
+</script>
+<div id="modal" class="modal hidden">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" type="button">✕</button>
+    <img id="modalImg" alt="photo" />
+    <div class="modal-info">
+      <div id="modalTitle" class="modal-title"></div>
+      <div id="modalMeta" class="modal-meta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById("modal");
+  const modalImg = document.getElementById("modalImg");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalMeta = document.getElementById("modalMeta");
+
+  function openModal(photo) {
+    modalImg.src = photo.imageUrl;
+    modalTitle.textContent = photo.title || "Photo";
+    const author = photo.user && photo.user.username ? `by ${photo.user.username}` : "";
+    modalMeta.textContent = `${photo.category || ""} ${author}`.trim();
+    modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.add("hidden");
+    modalImg.src = "";
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("modalBackdrop").onclick = closeModal;
+  document.getElementById("modalClose").onclick = closeModal;
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+</script>
+</body>
+</html>

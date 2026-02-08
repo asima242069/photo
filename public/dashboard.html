@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Asima Portfolio</div>
+    <nav class="nav-links">
+      <a class="nav-link" id="navGallery" href="/">Gallery</a>
+      <a class="nav-link" id="navAbout" href="/about.html">About</a>
+
+      <a class="nav-link" id="navLogin" href="/login.html">Login</a>
+      <a class="nav-link" id="navSignup" href="/register.html">Sign up</a>
+
+      <a class="nav-link hidden-nav" id="navDash" href="/dashboard.html">Dashboard</a>
+      <a class="nav-link hidden-nav" id="navProfile" href="/profile.html">My Profile</a>
+      <button class="nav-btn hidden-nav" id="navLogout" type="button">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="note">
+    <h2 style="margin:0 0 14px;">Add Photo</h2>
+
+    <input id="title" placeholder="Title" /><br/><br/>
+    <input id="imageUrl" placeholder="Image URL" /><br/><br/>
+    <input id="category" placeholder="Category" /><br/><br/>
+
+    <button class="btn" onclick="add()">Add</button>
+  </section>
+
+  <hr style="margin:30px 0;border:none;border-top:1px solid var(--border);" />
+
+  <section class="note">
+    <h2 style="margin:0 0 8px;">Find inspiration (Unsplash)</h2>
+    <p style="color:var(--muted);margin-top:0;">
+      Search photos and click one to auto-fill Image URL.
+    </p>
+
+    <input id="q" placeholder="Search: beige portrait, coffee, minimal..." />
+    <br/><br/>
+    <button class="btn" onclick="searchUnsplash()">Search</button>
+
+    <div id="results" class="grid" style="margin-top:18px;"></div>
+    <p id="attr" style="color:var(--muted);margin-top:14px;"></p>
+  </section>
+</main>
+
+<script>
+  const token = localStorage.getItem("token");
+  if (!token) location.href = "/login.html";
+
+  const navLogin = document.getElementById("navLogin");
+  const navSignup = document.getElementById("navSignup");
+  const navDash = document.getElementById("navDash");
+  const navProfile = document.getElementById("navProfile");
+  const navLogout = document.getElementById("navLogout");
+
+  navLogin.classList.add("hidden-nav");
+  navSignup.classList.add("hidden-nav");
+  navDash.classList.remove("hidden-nav");
+  navProfile.classList.remove("hidden-nav");
+  navLogout.classList.remove("hidden-nav");
+  navDash.classList.add("active");
+
+  navLogout.onclick = () => {
+    localStorage.removeItem("token");
+    location.href = "/";
+  };
+
+  async function add() {
+    await fetch("/api/photos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        title: title.value,
+        imageUrl: imageUrl.value,
+        category: category.value
+      })
+    });
+    alert("Added!");
+  }
+
+  async function searchUnsplash() {
+    const query = q.value.trim();
+    if (!query) return;
+
+    const res = await fetch(`/api/external/unsplash?q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+
+    results.innerHTML = "";
+
+    (data.results || []).forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.cursor = "pointer";
+
+      card.innerHTML = `
+        <img src="${p.thumb}" alt="${p.alt}" />
+        <div class="card-body">
+          <h3 style="font-size:14px;">Click to use</h3>
+          <span class="tag">sets Image URL</span>
+        </div>
+      `;
+
+      card.onclick = () => {
+        imageUrl.value = p.full;
+        title.value = title.value || (p.alt || "Unsplash photo");
+        category.value = category.value || "unsplash";
+        alert("Image URL set! Now click Add.");
+      };
+
+      results.appendChild(card);
+    });
+
+    attr.innerHTML = 'Photos from <a href="https://unsplash.com" target="_blank">Unsplash</a>.';
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Asima Portfolio</div>
+
+    <nav class="nav-links">
+      <a class="nav-link" id="navGallery" href="/">Gallery</a>
+      <a class="nav-link" id="navAbout" href="/about.html">About</a>
+
+      <a class="nav-link active" id="navLogin" href="/login.html">Login</a>
+      <a class="nav-link" id="navSignup" href="/register.html">Sign up</a>
+
+      <a class="nav-link hidden-nav" id="navDash" href="/dashboard.html">Dashboard</a>
+      <a class="nav-link hidden-nav" id="navProfile" href="/profile.html">My Profile</a>
+      <button class="nav-btn hidden-nav" id="navLogout" type="button">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="form-card">
+    <h2 class="form-title">Login</h2>
+    <p class="form-subtitle">Welcome back. Enter your details to continue.</p>
+
+    <input class="input" id="email" placeholder="Email" />
+    <input class="input" id="password" type="password" placeholder="Password" />
+
+    <div class="form-actions">
+      <button class="btn" id="loginBtn">Login</button>
+      <a class="link-muted" href="/register.html">No account? Sign up</a>
+    </div>
+
+    <p id="msg" class="muted" style="margin-top:12px;"></p>
+  </section>
+</main>
+
+<script>
+  const token = localStorage.getItem("token");
+
+  const navLogin = document.getElementById("navLogin");
+  const navSignup = document.getElementById("navSignup");
+  const navDash = document.getElementById("navDash");
+  const navProfile = document.getElementById("navProfile");
+  const navLogout = document.getElementById("navLogout");
+
+  if (token) {
+    navLogin.classList.add("hidden-nav");
+    navSignup.classList.add("hidden-nav");
+    navDash.classList.remove("hidden-nav");
+    navProfile.classList.remove("hidden-nav");
+    navLogout.classList.remove("hidden-nav");
+  } else {
+    navDash.classList.add("hidden-nav");
+    navProfile.classList.add("hidden-nav");
+    navLogout.classList.add("hidden-nav");
+  }
+
+  navLogout.onclick = () => {
+    localStorage.removeItem("token");
+    location.href = "/";
+  };
+
+  const emailEl = document.getElementById("email");
+  const passEl = document.getElementById("password");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("loginBtn");
+
+  btn.onclick = login;
+  passEl.onkeydown = (e) => {
+    if (e.key === "Enter") login();
+  };
+
+  async function login() {
+    msg.textContent = "";
+
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+
+    if (!email || !password) {
+      msg.textContent = "Please enter email and password.";
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        msg.textContent = data.message || "Login failed.";
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      location.href = "/dashboard.html";
+    } catch {
+      msg.textContent = "Network error.";
+    }
+  }
+</script>
+
+</body>
+</html>

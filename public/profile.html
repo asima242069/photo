@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Asima Portfolio</div>
+
+    <nav class="nav-links">
+      <a class="nav-link" id="navGallery" href="/">Gallery</a>
+      <a class="nav-link" id="navAbout" href="/about.html">About</a>
+
+      <a class="nav-btn" id="navLogin" href="/login.html">Login</a>
+      <a class="nav-link" id="navSignup" href="/register.html">Sign up</a>
+
+      <a class="nav-link hidden-nav" id="navDash" href="/dashboard.html">Dashboard</a>
+      <a class="nav-link hidden-nav" id="navProfile" href="/profile.html">My Profile</a>
+      <button class="nav-btn hidden-nav" id="navLogout" type="button">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+      <div style="width:74px; height:74px; border-radius:999px; border:1px solid var(--border); overflow:hidden; background:rgba(255,255,255,.8); box-shadow: var(--shadow);">
+        <img id="avatarPreview" alt="avatar" style="width:100%; height:100%; object-fit:cover; display:block;" />
+      </div>
+      <div>
+        <h2 style="margin:0;">My Profile</h2>
+        <div class="kpi" style="margin-top:10px;">
+          <span id="worksCount">Works: —</span>
+          <span id="emailBadge">Email: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:18px;">
+      <input class="input" id="email" disabled />
+      <input class="input" id="username" placeholder="Username" />
+      <input class="input" id="avatarUrl" placeholder="Avatar URL (Cloudinary link)" />
+      <textarea class="input" id="bio" placeholder="Short bio (1–2 lines)" style="min-height:110px; max-width:520px;"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">Save changes</button>
+      <span id="msg" class="muted"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+  const token = localStorage.getItem("token");
+  if (!token) location.href = "/login.html";
+
+  const navLogin = document.getElementById("navLogin");
+  const navSignup = document.getElementById("navSignup");
+  const navDash = document.getElementById("navDash");
+  const navProfile = document.getElementById("navProfile");
+  const navLogout = document.getElementById("navLogout");
+
+  navLogin.classList.add("hidden-nav");
+  navSignup.classList.add("hidden-nav");
+  navDash.classList.remove("hidden-nav");
+  navProfile.classList.remove("hidden-nav");
+  navLogout.classList.remove("hidden-nav");
+  navProfile.classList.add("active");
+
+  navLogout.onclick = () => {
+    localStorage.removeItem("token");
+    location.href = "/";
+  };
+
+  const emailEl = document.getElementById("email");
+  const usernameEl = document.getElementById("username");
+  const bioEl = document.getElementById("bio");
+  const avatarUrlEl = document.getElementById("avatarUrl");
+  const avatarPreview = document.getElementById("avatarPreview");
+
+  const msg = document.getElementById("msg");
+  const worksCountEl = document.getElementById("worksCount");
+  const emailBadge = document.getElementById("emailBadge");
+
+  document.getElementById("saveBtn").onclick = save;
+
+  avatarUrlEl.addEventListener("input", () => {
+    const url = avatarUrlEl.value.trim();
+    avatarPreview.src = url || "https://res.cloudinary.com/dqc50s6ks/image/upload/v1770567051/IMG_4370_lmsj0v.jpg";
+  });
+
+  async function loadProfile() {
+    msg.textContent = "";
+    try {
+      const res = await fetch("/api/users/profile", {
+        headers: { Authorization: "Bearer " + token }
+      });
+
+      const data = await res.json();
+      if (!res.ok) return;
+
+      emailEl.value = data.email || "";
+      usernameEl.value = data.username || "";
+      bioEl.value = data.bio || "";
+      avatarUrlEl.value = data.avatarUrl || "";
+
+      const fallback = "https://res.cloudinary.com/dqc50s6ks/image/upload/v1770567051/IMG_4370_lmsj0v.jpg";
+      avatarPreview.src = (data.avatarUrl && data.avatarUrl.trim()) ? data.avatarUrl : fallback;
+
+      worksCountEl.textContent = "Works: " + String(data.worksCount ?? "—");
+      emailBadge.textContent = "Email: " + (data.email || "—");
+    } catch {}
+  }
+
+  async function save() {
+    msg.textContent = "";
+    try {
+      const res = await fetch("/api/users/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({
+          username: usernameEl.value.trim(),
+          bio: bioEl.value.trim(),
+          avatarUrl: avatarUrlEl.value.trim()
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        msg.textContent = "Save failed";
+        return;
+      }
+
+      worksCountEl.textContent = "Works: " + String(data.worksCount ?? "—");
+      msg.textContent = "Saved ✅";
+      setTimeout(() => msg.textContent = "", 1200);
+    } catch {
+      msg.textContent = "Network error";
+    }
+  }
+
+  loadProfile();
+</script>
+
+</body>
+</html>

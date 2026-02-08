@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About • Photography Portfolio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Asima Portfolio</div>
+
+    <nav class="nav-links">
+      <a class="nav-link" id="navGallery" href="/">Gallery</a>
+      <a class="nav-link" id="navAbout" href="/about.html">About</a>
+
+      <a class="nav-btn" id="navLogin" href="/login.html">Login</a>
+      <a class="nav-link" id="navSignup" href="/register.html">Sign up</a>
+
+      <a class="nav-link hidden-nav" id="navDash" href="/dashboard.html">Dashboard</a>
+      <a class="nav-link hidden-nav" id="navProfile" href="/profile.html">My Profile</a>
+      <button class="nav-btn hidden-nav" id="navLogout" type="button">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="landing-hero">
+    <div class="landing-hero-text">
+      <h1>Warm, aesthetic photography portfolio platform</h1>
+      <p>
+        Create an account, upload your photos, manage them in a private dashboard,
+        and share your work in a public gallery. Includes external API inspiration search.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn" href="/register.html">Get started</a>
+        <a class="btn btn-ghost" href="/login.html">Login</a>
+        <a class="btn btn-ghost" href="/dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statPhotos">—</div>
+          <div class="stat-label">Public photos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">JWT</div>
+          <div class="stat-label">Secure auth</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">API</div>
+          <div class="stat-label">Unsplash integration</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-hero-card">
+      <div class="hero-card-top">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="hero-card-body">
+        <div class="hero-card-title">How it works</div>
+        <ol class="hero-steps">
+          <li>Sign up and login</li>
+          <li>Find inspiration (Unsplash)</li>
+          <li>Upload your photos</li>
+          <li>Share in the public gallery</li>
+        </ol>
+        <div class="mini-note">
+          Tip: Use warm tones and consistent categories for a clean portfolio.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-card">
+      <h2>Multi-user</h2>
+      <p>Different people can register, log in, and manage their own uploads.</p>
+    </div>
+    <div class="feature-card">
+      <h2>Private dashboard</h2>
+      <p>Add photos using a direct URL, categorize them, and keep your portfolio organized.</p>
+    </div>
+    <div class="feature-card">
+      <h2>Public gallery</h2>
+      <p>The main page displays the latest public works so the site never feels empty.</p>
+    </div>
+    <div class="feature-card">
+      <h2>External API</h2>
+      <p>Search images via Unsplash API and auto-fill image URL from results.</p>
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="featured-head">
+      <div>
+        <h2 style="margin:0;">Featured gallery</h2>
+        <p class="muted" style="margin:8px 0 0;">
+          A small preview from the public gallery. Click “Gallery” to view all.
+        </p>
+      </div>
+      <a class="btn btn-ghost" href="/">Open full gallery</a>
+    </div>
+
+    <section id="featuredGrid" class="grid"></section>
+
+    <section id="featuredEmpty" class="note hidden">
+      No public photos yet. Be the first one to upload from Dashboard ✨
+    </section>
+  </section>
+
+  <section class="faq">
+    <div class="faq-card">
+      <h2>FAQ</h2>
+
+      <div class="qa">
+        <div class="q">Is the gallery public?</div>
+        <div class="a">Yes. The main page shows public photos from all users.</div>
+      </div>
+
+      <div class="qa">
+        <div class="q">How is security handled?</div>
+        <div class="a">Passwords are hashed with bcrypt and private routes use JWT middleware.</div>
+      </div>
+
+      <div class="qa">
+        <div class="q">Where is the API key stored?</div>
+        <div class="a">In <code>.env</code> on the backend.</div>
+      </div>
+
+      <div class="qa">
+        <div class="q">How do I add photos?</div>
+        <div class="a">Login → Dashboard → paste Image URL or use Unsplash search.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="note">
+    <b>Quick start:</b>
+    <a href="/register.html">Sign up</a> →
+    <a href="/login.html">Login</a> →
+    <a href="/dashboard.html">Upload</a> →
+    <a href="/">Gallery</a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  © 2026 Asima • Photography
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img id="modalImg" alt="photo" />
+    <div class="modal-info">
+      <div id="modalTitle" class="modal-title"></div>
+      <div id="modalMeta" class="modal-meta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById("modal");
+  const modalImg = document.getElementById("modalImg");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalMeta = document.getElementById("modalMeta");
+
+  function openModal(photo){
+    modalImg.src = photo.imageUrl;
+    modalTitle.textContent = photo.title || "Photo";
+    const author = photo.user && photo.user.username ? ` • by ${photo.user.username}` : "";
+    modalMeta.textContent = (photo.category ? `Category: ${photo.category}` : "") + author;
+    modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(){
+    modal.classList.add("hidden");
+    modalImg.src = "";
+    document.body.style.overflow = "";
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  async function loadFeatured(){
+    try{
+      const res = await fetch("/api/photos/public");
+      const photos = await res.json();
+
+      const grid = document.getElementById("featuredGrid");
+      const empty = document.getElementById("featuredEmpty");
+      const statPhotos = document.getElementById("statPhotos");
+
+      if (!Array.isArray(photos)) throw new Error();
+
+      statPhotos.textContent = String(photos.length);
+      const top = photos.slice(0,6);
+
+      if (top.length === 0){
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      grid.innerHTML = "";
+      top.forEach(p => {
+        const author = p.user && p.user.username ? p.user.username : "unknown";
+
+        const div = document.createElement("div");
+        div.className = "card";
+        div.style.cursor = "pointer";
+        div.innerHTML = `
+          <img src="${p.imageUrl}" alt="${p.title || "photo"}">
+          <div class="card-body">
+            <h3>${p.title || "Photo"}</h3>
+            <div class="muted" style="font-size:13px; margin-top:6px;">by ${author}</div>
+            <span class="tag">${p.category || "general"}</span>
+          </div>
+        `;
+        div.onclick = () => openModal(p);
+        grid.appendChild(div);
+      });
+    } catch {
+      const statPhotos = document.getElementById("statPhotos");
+      if (statPhotos) statPhotos.textContent = "—";
+    }
+  }
+
+  loadFeatured();
+
+  const token = localStorage.getItem("token");
+
+  const navLogin = document.getElementById("navLogin");
+  const navSignup = document.getElementById("navSignup");
+  const navDash = document.getElementById("navDash");
+  const navProfile = document.getElementById("navProfile");
+  const navLogout = document.getElementById("navLogout");
+
+  if (token) {
+    navLogin.classList.add("hidden-nav");
+    navSignup.classList.add("hidden-nav");
+    navDash.classList.remove("hidden-nav");
+    navProfile.classList.remove("hidden-nav");
+    navLogout.classList.remove("hidden-nav");
+  } else {
+    navDash.classList.add("hidden-nav");
+    navProfile.classList.add("hidden-nav");
+    navLogout.classList.add("hidden-nav");
+  }
+
+  document.getElementById("navAbout").classList.add("active");
+
+  navLogout.onclick = () => {
+    localStorage.removeItem("token");
+    location.href = "/";
+  };
+</script>
+
+</body>
+</html>
